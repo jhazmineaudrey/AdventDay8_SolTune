@@ -3,13 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VizzTune</title>
+    <title>SolTune</title>
     <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-    <canvas id="CANVAS" width="1200" height="600"></canvas>
-    <input type="file" id="FILE" accept="audio/*"/>
-    <audio id="AUDIO" controls></audio>
+    <canvas id="CANVAS" width="1500" height="600"></canvas>
+
+    <div id="CONTROLS">
+        <input type="file" id="FILE" accept="audio/*"/>
+        <audio id="AUDIO" controls></audio>
+    </div>
 
     <script>
         const file = document.getElementById("FILE"); // file uploader
@@ -61,7 +64,7 @@
                 const t = i / (data.length - 1);
                 const scale = 1 - (t * 0.5);
 
-                const height = (data[i] / 500) * canvas.height * scale;
+                const height = (data[i] / 700) * canvas.height * scale;
                 echoData[i] = Math.max(height, echoData[i] - 2);
                 const x = i * barWidth;
                 
