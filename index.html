@@ -20,6 +20,7 @@
         let audioCtx; // lets us interact with the browser's audio
         let analyzer; // the audio analyzer!
         let data; // frequency data
+        let echoData;
 
         file.onchange = () => { // makes the function run whenever you upload a file
             if (!file.files.length) return; // only run if a file was selected
@@ -41,6 +42,7 @@
                 analyzer.smoothingTimeConstant = 0.7
 
                 data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
+                echoData = new Array(data.length).fill(0);
 
                 draw();
             }
@@ -60,15 +62,49 @@
                 const scale = 1 - (t * 0.5);
 
                 const height = (data[i] / 500) * canvas.height * scale;
+                echoData[i] = Math.max(height, echoData[i] - 2);
                 const x = i * barWidth;
                 
                 // const t = i / Math.max(1, data.length - 1);
                 const hue = 40 - t * 40;        
                 const saturation = 100 - t * 15;
                 const lightness = 55 + (Math.sin(t * Math.PI) * 10);
+
+                ctx.fillStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, 0.5)`;
+                ctx.shadowBlur = 0;
+
+                ctx.fillRect(
+                    canvas.width / 2 - x,
+                    canvas.height / 2 - echoData[i],
+                    barWidth - 1,
+                    echoData[i]
+                );
+
+                ctx.fillRect(
+                    canvas.width / 2 + x,
+                    canvas.height / 2 - echoData[i],
+                    barWidth - 1,
+                    echoData[i]
+                );
+
+                ctx.fillRect(
+                    canvas.width / 2 - x,
+                    canvas.height / 2,
+                    barWidth - 1,
+                    echoData[i]
+                );
+
+                ctx.fillRect(
+                    canvas.width / 2 + x,
+                    canvas.height / 2,
+                    barWidth - 1,
+                    echoData[i]
+                );
+
+
                 ctx.fillStyle = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
-                ctx.shadowBlur = 15;
-                ctx.shadowColor = `hsl(${hue}, 100%, 50%)`;
+                ctx.shadowBlur = 80;
+                ctx.shadowColor = `hsl(${hue}, ${saturation}%, 50%)`;
 
                 ctx.fillRect(
                     canvas.width / 2 - x,
