@@ -11,7 +11,8 @@
 
     <div id="CONTROLS">
         <input type="file" id="FILE" accept="audio/*"/>
-        <audio id="AUDIO" controls></audio>
+        <audio id="AUDIO" controls src="./Complete_The_Mission.mp3.mp3"></audio>
+        <sub>Default Music: "Complete the Mission" by Kaptain</sub>
     </div>
 
     <script>
@@ -24,6 +25,7 @@
         let analyzer; // the audio analyzer!
         let data; // frequency data
         let echoData;
+        
 
         file.onchange = () => { // makes the function run whenever you upload a file
             if (!file.files.length) return; // only run if a file was selected

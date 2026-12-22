@@ -64,3 +64,7 @@ body {
 #CONTROLS input[type=file]::file-selector-button:hover {
     background-color: #f59b00;
 }
+
+#CONTROLS sub {
+    color: white;
+}
