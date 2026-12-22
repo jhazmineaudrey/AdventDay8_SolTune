@@ -4,14 +4,101 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VizzTune</title>
+    <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+    <canvas id="CANVAS" width="1200" height="600"></canvas>
     <input type="file" id="FILE" accept="audio/*"/>
     <audio id="AUDIO" controls></audio>
-    <canvas id="CANVAS" width="800" height="300"></canvas>
 
     <script>
-        
+        const file = document.getElementById("FILE"); // file uploader
+        const audio = document.getElementById("AUDIO"); // you play audio through this
+        const canvas = document.getElementById("CANVAS"); // the tag we draw our visualizer to
+        const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+
+        let audioCtx; // lets us interact with the browser's audio
+        let analyzer; // the audio analyzer!
+        let data; // frequency data
+
+        file.onchange = () => { // makes the function run whenever you upload a file
+            if (!file.files.length) return; // only run if a file was selected
+
+            audio.src = URL.createObjectURL(file.files[0]); // turn your audio into usable data for your script
+        };
+
+        audio.onplay = () => { // upon playing the song
+            if (!audioCtx) { // make sure everything is only initialized once
+                audioCtx = new AudioContext(); // if the browser-audio connection doesn't exist, create it!
+
+                const source = audioCtx.createMediaElementSource(audio); // audio source
+                analyzer = audioCtx.createAnalyser();
+
+                source.connect(analyzer); // connect analyzer to the audio 
+                analyzer.connect(audioCtx.destination); // send to your speakers
+
+                analyzer.fftSize = 256; // scary fast fourier transform, the math that lets this happen
+                analyzer.smoothingTimeConstant = 0.7
+
+                data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
+
+                draw();
+            }
+
+            audioCtx.resume();
+        };
+
+        function draw() { // define a function called 'draw'
+            analyzer.getByteFrequencyData(data);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
+
+            const barWidth = canvas.width / data.length; // define a bar width
+
+            for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
+                const t = i / (data.length - 1);
+                const scale = 1 - (t * 0.5);
+
+                const height = (data[i] / 500) * canvas.height * scale;
+                const x = i * barWidth;
+                
+                // const t = i / Math.max(1, data.length - 1);
+                const hue = 40 - t * 40;        
+                const saturation = 100 - t * 15;
+                const lightness = 55 + (Math.sin(t * Math.PI) * 10);
+                ctx.fillStyle = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = `hsl(${hue}, 100%, 50%)`;
+
+                ctx.fillRect(
+                    canvas.width / 2 - x,
+                    canvas.height / 2 - height,
+                    barWidth - 1,
+                    height,
+                );
+                 ctx.fillRect(
+                    canvas.width / 2 + x,
+                    canvas.height / 2 - height,
+                    barWidth - 1,
+                    height
+                );
+                ctx.fillRect(
+                    canvas.width / 2 - x,
+                    canvas.height / 2,
+                    barWidth - 1,
+                    height
+                );
+                ctx.fillRect(
+                    canvas.width / 2 + x,
+                    canvas.height / 2,
+                    barWidth - 1,
+                    height
+                );
+
+            };
+
+            requestAnimationFrame(draw);
+        }
     </script>
 </body>
 </html>
